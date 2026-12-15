@@ -13,9 +13,9 @@ fn main() -> Result<(), Box <dyn std::error::Error>> {
     // if let Some(value) = args.output {
     //     println!("output path: {:?}", value);
     // }
-    let filename = args.filename.clone();
-    let metadata = FG::file_metadata(filename.clone())?;
+    let pathbuf = args.filepath.clone();
+    let metadata = FG::file_metadata(&pathbuf)?;
     println!("Filemetadata: {:?}", metadata);
-    let result = FG::split_file(filename.clone())?;
+    let result = FG::split_file(&pathbuf)?;
     Ok(())
 }

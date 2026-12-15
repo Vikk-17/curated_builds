@@ -43,7 +43,21 @@ impl FileGenerator {
         Ok(file_metadata)
     }
 
-    pub fn split_file(filename: String) -> Result<Vec<String>, Box <dyn std::error::Error>>{
+    pub fn split_file(path: &Path) -> Result<Vec<String>, Box <dyn std::error::Error>>{
+        let path = Path::new(path);
+        let metadata = fs::metadata(path)?;
+
+        // check for file and reject others
+        if !metadata.is_file() {
+            return Err("Path is not a regular file".into());
+        }
+
+        let filename = path
+            .file_name()
+            .ok_or("Invalid filename")?
+            .to_string_lossy()
+            .into_owned();
+
         let mut pieces = Vec::new();
         let mut buffer: Vec<u8> = vec![0u8; PIECE_LENGTH];
         let mut f_handler = File::open(filename)?;
