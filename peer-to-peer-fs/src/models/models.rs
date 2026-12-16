@@ -1,11 +1,12 @@
 use clap::Parser;
 use std::path::PathBuf;
+use std::collections::BTreeMap;
 
 #[derive(Parser, Debug)]
 pub struct Args {
     pub filepath: PathBuf,
 
-    #[arg(short ='o', long="output")]
+    #[arg(short = 'o', long = "output")]
     pub output: Option<PathBuf>,
 }
 
@@ -27,8 +28,15 @@ pub struct Info {
     // a string whose length is a multiple of 20
     // each of which is the SHA1 hash
     pub pieces: Vec<u8>,
-    // The length of the file, in bytes 
+    // The length of the file, in bytes
     pub length: u64,
+}
+
+pub enum Bencode {
+    Integer(i64),
+    Bytes(Vec<u8>),
+    List(Vec<Bencode>),
+    Dictionary(BTreeMap<Vec<u8>, Bencode>),
 }
 
 #[derive(Debug, Clone)]
@@ -46,4 +54,3 @@ pub struct TorrentFileMetadata {
     // pub created_by: String,
     // pub creation_date: Duration,
 }
-
