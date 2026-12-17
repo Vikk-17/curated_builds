@@ -1,10 +1,11 @@
- //! Bencode encoder for BitTorrent metainfo.
- //!
- //! This module implements encoding for the four Bencode data types:
- //! integers, byte strings, lists, and dictionaries.
- //!
- //! Dictionary keys are stored in a BTreeMap to maintain
- //! lexicographical ordering, as required by the Bencode format.
+
+//! Bencode encoder for BitTorrent metainfo.
+//!
+//! This module implements encoding for the four Bencode data types:
+//! integers, byte strings, lists, and dictionaries.
+//!
+//! Dictionary keys are stored in a BTreeMap to maintain
+//! lexicographical ordering, as required by the Bencode format.
 
 use crate::models::models::Bencode;
 use std::collections::BTreeMap;
@@ -140,9 +141,7 @@ mod tests {
     fn test_nested_list_encoding() {
         let items = vec![
             Bencode::Integer(10),
-            Bencode::List(vec![
-                Bencode::Integer(20),
-            ]),
+            Bencode::List(vec![Bencode::Integer(20)]),
         ];
         let result = Encoder::encode_list(&items);
         assert_eq!(result, b"li10eli20eee");
@@ -158,14 +157,8 @@ mod tests {
     #[test]
     fn test_dictionary_multiple_entries() {
         let mut dict = BTreeMap::new();
-        dict.insert(
-            b"name".to_vec(),
-            Bencode::Bytes(b"file.txt".to_vec()),
-        );
-        dict.insert(
-            b"length".to_vec(),
-            Bencode::Integer(100),
-        );
+        dict.insert(b"name".to_vec(), Bencode::Bytes(b"file.txt".to_vec()));
+        dict.insert(b"length".to_vec(), Bencode::Integer(100));
         let result = Encoder::encode_dictionary(&dict);
         assert_eq!(result, b"d6:lengthi100e4:name8:file.txte");
     }
@@ -173,10 +166,7 @@ mod tests {
     #[test]
     fn test_dictionary_integer_value() {
         let mut dict = BTreeMap::new();
-        dict.insert(
-            b"length".to_vec(),
-            Bencode::Integer(100),
-        );
+        dict.insert(b"length".to_vec(), Bencode::Integer(100));
         let result = Encoder::encode_dictionary(&dict);
         assert_eq!(result, b"d6:lengthi100ee");
     }
@@ -186,10 +176,7 @@ mod tests {
         let mut dict = BTreeMap::new();
         dict.insert(
             b"pieces".to_vec(),
-            Bencode::List(vec![
-                Bencode::Bytes(b"abc".to_vec()),
-                Bencode::Integer(42),
-            ]),
+            Bencode::List(vec![Bencode::Bytes(b"abc".to_vec()), Bencode::Integer(42)]),
         );
         let result = Encoder::encode_dictionary(&dict);
         assert_eq!(result, b"d6:piecesl3:abci42eee");
@@ -198,23 +185,11 @@ mod tests {
     #[test]
     fn test_nested_dictionary() {
         let mut info = BTreeMap::new();
-        info.insert(
-            b"name".to_vec(),
-            Bencode::Bytes(b"file.txt".to_vec()),
-        );
-        info.insert(
-            b"length".to_vec(),
-            Bencode::Integer(100),
-        );
+        info.insert(b"name".to_vec(), Bencode::Bytes(b"file.txt".to_vec()));
+        info.insert(b"length".to_vec(), Bencode::Integer(100));
         let mut root = BTreeMap::new();
-        root.insert(
-            b"info".to_vec(),
-            Bencode::Dictionary(info),
-        );
+        root.insert(b"info".to_vec(), Bencode::Dictionary(info));
         let result = Encoder::encode_dictionary(&root);
-        assert_eq!(
-            result,
-            b"d4:infod6:lengthi100e4:name8:file.txtee"
-        );
+        assert_eq!(result, b"d4:infod6:lengthi100e4:name8:file.txtee");
     }
 }

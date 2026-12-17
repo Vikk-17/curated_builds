@@ -1,7 +1,9 @@
-use crate::models::models::{FileMetadata, Info};
-use hex;
+use crate::bencode::encoder::Encoder;
+use crate::models::models::{Bencode, FileMetadata, Info, TorrentFileMetadata};
+// use hex;
 use sha1::{Digest, Sha1};
 use std::{
+    collections::BTreeMap,
     fs::{self, File},
     io::Read,
     path::Path,
@@ -79,5 +81,48 @@ impl FileGenerator {
         };
         println!("Info: {:?}", info_dict);
         Ok(info_dict)
+    }
+
+    pub fn build_info_dictionary(info: Info) -> Bencode {
+        // map info fields to bencode and consturct info dictionary
+        let mut info_dict = BTreeMap::new();
+        info_dict.insert(b"name".to_vec(), Bencode::Bytes(info.name.into_bytes()));
+        info_dict.insert(
+            b"piece length".to_vec(),
+            Bencode::Integer(info.piece_length as i64),
+        );
+        info_dict.insert(b"pieces".to_vec(), Bencode::Bytes(info.pieces));
+        info_dict.insert(b"length".to_vec(), Bencode::Integer(info.length as i64));
+        // wrap the info dict into the dictionary
+        Bencode::Dictionary(info_dict)
+    }
+
+    pub fn build_metainfo(metadata: TorrentFileMetadata) -> Bencode {
+        let mut metainfo = BTreeMap::new();
+
+        metainfo.insert(
+            b"announce".to_vec(),
+            Bencode::Bytes(metadata.announce.into_bytes()),
+        );
+
+        let info_dict = Self::build_info_dictionary(metadata.info);
+
+        metainfo.insert(b"info".to_vec(), info_dict);
+
+        Bencode::Dictionary(metainfo)
+    }
+
+    pub fn generate_torrent_file(info: Info) -> Result<(), Box<dyn std::error::Error>> {
+        let metadata = TorrentFileMetadata {
+            announce: "udp://tracker.opentrackr.org:1337/announce".to_string(),
+            info,
+        };
+
+        let metainfo = Self::build_metainfo(metadata);
+        let encoded = Encoder::encode(&metainfo);
+
+        std::fs::write("test.torrent", encoded)?;
+
+        Ok(())
     }
 }

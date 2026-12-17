@@ -1,6 +1,6 @@
 use clap::Parser;
-use std::path::PathBuf;
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 
 #[derive(Parser, Debug)]
 pub struct Args {
@@ -41,16 +41,13 @@ pub enum Bencode {
 
 #[derive(Debug, Clone)]
 pub struct TorrentFileMetadata {
-    // announce url of a tracker
     pub announce: String,
-    // nested object
-    // signle file/multiple file
     pub info: Info,
-    pub name: String,
-    pub piece_length: usize,
-    // bytes array containing pieces
-    pub pieces: usize,
-    pub length: usize,
-    // pub created_by: String,
-    // pub creation_date: Duration,
+}
+
+#[derive(Debug)]
+pub enum DecodeError {
+    InvalidInteger,
+    InvalidDelimeter,
+    InvalidString,
 }
