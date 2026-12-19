@@ -32,6 +32,7 @@ pub struct Info {
     pub length: u64,
 }
 
+#[derive(Debug, PartialEq)]
 pub enum Bencode {
     Integer(i64),
     Bytes(Vec<u8>),
@@ -50,4 +51,5 @@ pub enum DecodeError {
     InvalidInteger,
     InvalidDelimeter,
     InvalidString,
+    InvalidBencode,
 }

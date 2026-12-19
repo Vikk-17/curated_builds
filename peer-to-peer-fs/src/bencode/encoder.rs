@@ -1,4 +1,3 @@
-
 //! Bencode encoder for BitTorrent metainfo.
 //!
 //! This module implements encoding for the four Bencode data types:
