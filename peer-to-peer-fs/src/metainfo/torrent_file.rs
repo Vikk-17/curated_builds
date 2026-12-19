@@ -48,7 +48,7 @@ impl FileGenerator {
 
     /// Read from file using a buffer
     /// Hash each pieces until the end of the file
-    /// Returns Array of bytes: Vec<u8>
+    /// Returns Array of bytes: `Vec<u8>`
     pub fn split_file(&self) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
         let mut pieces = Vec::new();
         let mut buffer: Vec<u8> = vec![0u8; PIECE_LENGTH];
